@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "tsc && node dist/proyecto_clase1.js",
+    "dev": "ts-node src/proyecto_clase1.ts",
+    "build": "tsc",
+    "start": "node dist/proyecto_clase1.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

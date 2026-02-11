@@ -1,3 +1,5 @@
+import * as readline from "readline";
+
 interface IEstudiante {
     id: number;
     nombre: string;
@@ -207,6 +209,81 @@ function ejecutarDemo(sistema: SistemaEstudiantes): void {
 
 const sistema = new SistemaEstudiantes();
 
-mostrarMenu();
+async function preguntar(rl: readline.Interface, texto: string): Promise<string> {
+    return new Promise((res) => rl.question(texto, res));
+}
 
-ejecutarDemo(sistema);
+async function iniciarCLI(sistema: SistemaEstudiantes): Promise<void> {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    let salir = false;
+    while (!salir) {
+        mostrarMenu();
+        const opcion = await preguntar(rl, "Seleccione una opción: ");
+        switch (opcion.trim()) {
+            case "1": {
+                const id = parseInt(await preguntar(rl, "ID: "), 10);
+                const nombre = await preguntar(rl, "Nombre: ");
+                const edad = parseInt(await preguntar(rl, "Edad: "), 10);
+                const carrera = await preguntar(rl, "Carrera: ");
+                const activoStr = (await preguntar(rl, "Activo (s/n): ")).toLowerCase();
+                const activo = activoStr === "s" || activoStr === "si";
+                const promedio = parseFloat(await preguntar(rl, "Promedio (0-10): "));
+                const resultado = sistema.agregar(new Estudiante(id, nombre, edad, carrera, activo, promedio));
+                console.log(resultado.mensaje);
+                break;
+            }
+            case "2": {
+                const lista = sistema.listar();
+                lista.forEach((est) => {
+                    console.log(`ID: ${est.id}, Nombre: ${est.nombre}, Edad: ${est.edad}, Carrera: ${est.carrera}, Estado: ${est.activo ? "Activo" : "Inactivo"}, Promedio: ${est.promedio.toFixed(2)}`);
+                });
+                break;
+            }
+            case "3": {
+                const id = parseInt(await preguntar(rl, "ID a buscar: "), 10);
+                const res = sistema.buscarPorId(id);
+                console.log(res.mensaje);
+                if (res.ok && res.data) {
+                    const est = res.data;
+                    console.log(`ID: ${est.id}, Nombre: ${est.nombre}, Promedio: ${est.promedio.toFixed(2)}, Estado: ${est.activo ? "Activo" : "Inactivo"}`);
+                }
+                break;
+            }
+            case "4": {
+                const id = parseInt(await preguntar(rl, "ID: "), 10);
+                const promedio = parseFloat(await preguntar(rl, "Nuevo promedio (0-10): "));
+                const res = sistema.actualizarPromedio(id, promedio);
+                console.log(res.mensaje);
+                break;
+            }
+            case "5": {
+                const id = parseInt(await preguntar(rl, "ID: "), 10);
+                const activoStr = (await preguntar(rl, "¿Activo? (s/n): ")).toLowerCase();
+                const activo = activoStr === "s" || activoStr === "si";
+                const res = sistema.cambiarEstado(id, activo);
+                console.log(res.mensaje);
+                break;
+            }
+            case "6": {
+                const activos = sistema.listarActivos();
+                activos.forEach((est) => console.log(`Activo: ${est.nombre} (ID: ${est.id})`));
+                break;
+            }
+            case "7": {
+                const promedio = sistema.promedioGeneral();
+                console.log(`Promedio general: ${promedio.toFixed(2)}`);
+                break;
+            }
+            case "8": {
+                salir = true;
+                break;
+            }
+            default:
+                console.log("Opción inválida");
+        }
+        console.log("");
+    }
+    rl.close();
+}
+
+iniciarCLI(sistema);
